@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A little surprise for you 🎁</title>
+<meta name="description" content="Someone made a little birthday surprise for you. Open it!">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A little surprise for you 🎁">
+<meta property="og:description" content="Tap to open your birthday surprise.">
+<!-- <meta property="og:image" content="https://YOUR-USERNAME.github.io/YOUR-REPO/assets/share.jpg"> -->
+<meta name="theme-color" content="#0d0a1f">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Sans:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Sacramento&display=swap" rel="stylesheet">
+
+<script>
+/* =====================================================================
+   ✏️  EDIT HERE — শুধু এই CONFIG বদলালেই পুরো পেজ বদলে যাবে
+   ===================================================================== */
+const CONFIG = {
+  name: "Israat",                        // ← যাকে wish করবেন তার নাম
+  from: "someone who adores you",        // ← আপনার নাম (চিঠির শেষে "— ..." এ বসবে)
+  age: "",                               // optional, e.g. "22" → "Cheers to 22!"  (খালি = দেখাবে না)
+  birthday: "",                          // optional, e.g. "8 December" → hero তে দেখাবে
+  candles: 5,                            // cake এ কয়টা মোমবাতি (1–7)
+
+  intro: [                               // অন্ধকারে typing হওয়া লাইনগুলো ({name} = নাম)
+    "Hey {name}…",
+    "I made a little something for you.",
+    "But it's a bit dark in here, isn't it?"
+  ],
+
+  letter: `Happy Birthday, Israat! 🎂✨
+
+Well, another year older! Hope you're ready for more cake, more laughter, and a little extra happiness today. 😄
+
+Wishing you a day full of smiles, lovely surprises, good food, and beautiful memories.
+
+We haven't known each other for very long, but it's been nice getting to know you Also Nice to meet you.. I hope this new year brings you lots of happiness, exciting little adventures, and countless reasons to smile.
+
+And hey, Lokkhi, don't forget to make a big wish! Maybe the universe will finally listen. 😂
+
+Stay happy, keep smiling, and always be yourself.
+Excuse me..
+Have a wonderful birthday! 💛`,
+
+  reasons: [
+    "Nice to Meet You...",
+    "Long live Barishal!",
+    "Excuss Me",
+    "Apni ek plate bhat kheye bomi kore ghumai poren...",
+    "Mentall Hospital ekta vaiya dekhte etto shundor, amne hashe amk dekhe mukh kalo kore fele...",
+    "Stay as sweet as you are, Just saying!"
+  ],
+
+  // OPTIONAL photos → [] রাখলে section লুকানো থাকবে. Example: { src: "assets/1.jpg", caption: "Cox's Bazar, 2024" }
+  photos: [],
+
+  music: ""                              // optional: "assets/song.mp3" — খালি থাকলে built-in "Happy Birthday" টিউন বাজবে
+};
+</script>
+
+<style>
+:root{
+  --night:#0d0a1f; --plum:#2a1446; --plum2:#47215f; --plum3:#6a2f7d;
+  --rose:#ff6f91; --peach:#ffc2a8; --gold:#ffd27a; --gold2:#f6b443; --lilac:#b79cff; --mint:#7fe0c7; --sky:#8ecbff;
+  --cream:#fff7ef; --paper:#fffaf2; --ink:#2b1636; --ink-soft:#6b5873;
+  --display:"Fraunces", Georgia, serif;
+  --script:"Sacramento", "Snell Roundhand", cursive;
+  --hand:"Caveat", "Comic Sans MS", cursive;
+  --sans:"DM Sans", "Helvetica Neue", Arial, sans-serif;
+  --ease:cubic-bezier(.22,.8,.2,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+body{font-family:var(--sans); color:var(--cream); background:var(--plum); overflow-x:hidden; -webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden; height:100vh}
+button{font:inherit; color:inherit; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.wrap{width:min(1080px, 100% - 40px); margin-inline:auto}
+.eyebrow{font-size:11px; font-weight:500; letter-spacing:.34em; text-transform:uppercase}
+.h2{font-family:var(--display); font-weight:400; font-size:clamp(34px,6vw,60px); line-height:1.08}
+.h2 em{font-style:italic; color:var(--gold)}
+.rv{opacity:0; transform:translateY(28px); transition:opacity 1s var(--ease), transform 1s var(--ease); transition-delay:calc(var(--i,0)*100ms)}
+.rv.in{opacity:1; transform:none}
+
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:15px 26px; border-radius:999px; font-weight:500; font-size:14px; letter-spacing:.04em;
+  background:linear-gradient(135deg,var(--gold),var(--gold2)); color:var(--ink); box-shadow:0 10px 30px -10px rgba(246,180,67,.7); transition:transform .3s var(--spring), box-shadow .3s}
+.btn:hover{transform:translateY(-3px) scale(1.03)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:rgba(255,255,255,.08); color:var(--cream); border:1px solid rgba(255,255,255,.25); box-shadow:none; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)}
+.btns{display:flex; flex-wrap:wrap; gap:12px; justify-content:center}
+
+#fx{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:200}
+
+/* ===================== FAIRY LIGHTS + BUNTING ===================== */
+.decor{position:absolute; top:0; left:0; right:0; height:120px; pointer-events:none; z-index:3}
+.decor svg.wire{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+.decor .bulb{position:absolute; width:10px; height:15px; margin:-2px 0 0 -5px; border-radius:50% 50% 45% 45%; background:#3a3050; transform-origin:top center; transition:background .4s, box-shadow .4s}
+.decor .bulb::before{content:""; position:absolute; top:-4px; left:2px; width:6px; height:5px; background:#5a5070; border-radius:2px}
+.lit .decor .bulb{background:var(--c); box-shadow:0 0 10px 2px var(--c), 0 0 26px 6px color-mix(in srgb, var(--c) 45%, transparent); animation:twinkle var(--t) ease-in-out infinite alternate; transition-delay:var(--d)}
+@keyframes twinkle{from{opacity:1} to{opacity:.55}}
+.decor .flag{position:absolute; width:26px; height:32px; margin-left:-13px; clip-path:polygon(0 0,100% 0,50% 100%); background:var(--c); transform-origin:top center; transform:translateY(-60px) rotate(0); opacity:0; transition:transform .9s var(--spring), opacity .4s}
+.lit .decor .flag{transform:translateY(0) rotate(var(--r)); opacity:1; transition-delay:var(--d); animation:flutter 2.6s ease-in-out infinite alternate; animation-delay:var(--d)}
+@keyframes flutter{to{rotate:4deg}}
+
+/* ===================== STAGE ===================== */
+#stage{position:fixed; inset:0; z-index:100; overflow:hidden; background:var(--night); transition:background 1.4s ease, opacity 1s ease, visibility 1s}
+#stage::before{content:""; position:absolute; inset:0; background:radial-gradient(70% 55% at 50% 45%, rgba(255,160,120,.35), transparent 70%), radial-gradient(90% 70% at 50% 100%, rgba(183,156,255,.35), transparent 70%); opacity:0; transition:opacity 1.6s ease}
+#stage.lit{background:linear-gradient(180deg, var(--plum) 0%, var(--plum2) 60%, var(--plum3) 100%)}
+#stage.lit::before{opacity:1}
+#stage.done{opacity:0; pointer-events:none}
+#stage.done *{pointer-events:none !important}
+.scene{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:110px 22px 40px; opacity:0; visibility:hidden; transition:opacity .9s ease, visibility .9s}
+.scene.on{opacity:1; visibility:visible}
+
+/* scene A — dark + switch */
+.typed{min-height:150px; font-family:var(--display); font-size:clamp(24px,6vw,40px); line-height:1.35; color:#e9e2ff; max-width:640px}
+.typed p{opacity:.95}
+.typed .caret{display:inline-block; width:2px; height:1em; background:currentColor; vertical-align:-.12em; margin-left:3px; animation:blink .9s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.switch-wrap{margin-top:34px; display:flex; flex-direction:column; align-items:center; gap:14px; opacity:0; transform:translateY(16px); transition:1s var(--ease)}
+.switch-wrap.show{opacity:1; transform:none}
+.switch{position:relative; width:84px; height:128px; border-radius:16px; background:linear-gradient(160deg,#f6f2ea,#d9d2c4); box-shadow:inset 0 2px 0 #fff, 0 18px 40px -12px rgba(0,0,0,.8), 0 0 0 6px rgba(255,255,255,.04)}
+.switch::before,.switch::after{content:""; position:absolute; left:50%; width:7px; height:7px; margin-left:-3.5px; border-radius:50%; background:#b9b0a0; box-shadow:inset 0 1px 1px rgba(0,0,0,.3)}
+.switch::before{top:10px} .switch::after{bottom:10px}
+.switch .slot{position:absolute; left:50%; top:50%; width:34px; height:62px; transform:translate(-50%,-50%); border-radius:10px; background:#cfc7b8; box-shadow:inset 0 3px 6px rgba(0,0,0,.25)}
+.switch .lever{position:absolute; left:50%; top:50%; width:28px; height:30px; margin-left:-14px; border-radius:8px; background:linear-gradient(#fffdf8,#e8e1d3); box-shadow:0 4px 6px rgba(0,0,0,.25); transform:translateY(0); transition:transform .25s var(--spring)}
+.switch.on .lever{transform:translateY(-30px)}
+.switch-hint{font-size:12px; letter-spacing:.28em; text-transform:uppercase; color:#b6a9d9; animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+
+/* scene B — balloons */
+.balloon-rows{display:flex; flex-direction:column; align-items:center; gap:clamp(4px,1.5vw,14px)}
+.brow{display:flex; justify-content:center; gap:clamp(2px,1vw,10px)}
+.bl{position:relative; width:var(--bw); transform:translateY(110vh); animation:rise 2.2s var(--ease) forwards; animation-delay:var(--d)}
+.bl .bob{animation:bob var(--bt) ease-in-out infinite alternate}
+.bl svg{display:block; width:100%; height:auto; overflow:visible}
+.bl span{position:absolute; left:0; right:0; top:calc(var(--bw) * .42); transform:translateY(-50%); font-family:var(--display); font-weight:600; font-size:calc(var(--bw) * .48); color:#fff; text-shadow:0 2px 3px rgba(0,0,0,.25)}
+@keyframes rise{to{transform:translateY(0)}}
+@keyframes bob{from{transform:translateY(-4px) rotate(-3deg)} to{transform:translateY(5px) rotate(3deg)}}
+.big-name{margin-top:clamp(10px,3vw,24px); font-family:var(--script); font-weight:400; font-size:clamp(64px,17vw,150px); line-height:1; padding:0 .15em;
+  background:linear-gradient(180deg,#fff3c4,var(--gold) 50%,var(--gold2)); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 4px 18px rgba(255,190,90,.45));
+  opacity:0; transform:scale(.7); transition:opacity 1.2s var(--ease), transform 1.4s var(--spring)}
+.big-name.show{opacity:1; transform:none}
+.scene-btn{margin-top:26px; opacity:0; transform:translateY(16px); transition:1s var(--ease)}
+.scene-btn.show{opacity:1; transform:none}
+
+/* scene C — cake */
+.cake-title{font-family:var(--display); font-size:clamp(24px,5.6vw,38px); line-height:1.25; max-width:560px}
+.cake-title em{font-style:italic; color:var(--gold)}
+.cake-sub{margin-top:8px; font-size:14px; color:#d9cdf2}
+.cake{position:relative; width:min(300px,74vw); margin-top:clamp(14px,3vh,28px)}
+.cake svg.body{display:block; width:100%; height:auto; overflow:visible}
+.candles{position:absolute; left:31%; right:31%; top:26.9%; z-index:2; display:flex; justify-content:space-evenly; align-items:flex-end; transform:translateY(-100%)}
+.candle{position:relative; width:clamp(7px,2.1vw,10px); height:clamp(30px,8.6vw,44px); border-radius:2px 2px 1px 1px;
+  background:linear-gradient(90deg, rgba(0,0,0,.2), rgba(255,255,255,.45) 38%, rgba(255,255,255,.1) 60%, rgba(0,0,0,.18)), repeating-linear-gradient(155deg, #fffdf8 0 5px, var(--c) 5px 10px)}
+.candle::after{content:""; position:absolute; left:50%; bottom:-3px; width:18px; height:6px; margin-left:-9px; border-radius:50%; background:radial-gradient(rgba(150,60,70,.35), transparent 70%); z-index:-1}
+.candle::before{content:""; position:absolute; left:50%; top:-6px; width:1.5px; height:7px; margin-left:-.75px; background:#2e2222; border-radius:1px}
+.flame{position:absolute; left:50%; bottom:calc(100% + 3px); width:14px; height:26px; margin-left:-7px; cursor:pointer; transform-origin:50% 90%; transition:transform .25s, opacity .25s}
+.flame i{position:absolute; inset:0; border-radius:50% 50% 50% 50%/60% 60% 40% 40%; background:radial-gradient(circle at 50% 75%, #fff 0 18%, #ffe27a 30%, #ffa62b 60%, rgba(255,90,40,0) 72%); animation:flicker .12s ease-in-out infinite alternate}
+.flame::after{content:""; position:absolute; left:50%; top:40%; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%; background:radial-gradient(circle, rgba(255,200,90,.45), transparent 65%); pointer-events:none}
+.flame::before{content:""; position:absolute; inset:-12px -4px -6px}
+@keyframes flicker{from{transform:scale(1,1) rotate(-2deg)} to{transform:scale(.92,1.06) rotate(2deg)}}
+.candle.out .flame{transform:scale(0); opacity:0; pointer-events:none}
+.smoke{position:absolute; left:50%; bottom:100%; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:rgba(230,220,240,.6); filter:blur(2px); animation:smoke 1.6s ease-out forwards; pointer-events:none}
+@keyframes smoke{to{transform:translate(var(--sx), -70px) scale(4); opacity:0}}
+.cake-actions{margin-top:30px; display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:center}
+.mic-level{width:120px; height:6px; border-radius:6px; background:rgba(255,255,255,.15); overflow:hidden; display:none}
+.mic-level i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--mint),var(--gold)); transition:width .08s}
+.listening .mic-level{display:block}
+.cake-note{margin-top:14px; font-size:12.5px; color:#bfb2db; min-height:18px}
+.yay{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; opacity:0; visibility:hidden; transition:opacity 1s, visibility 1s; pointer-events:none}
+.yay.show{opacity:1; visibility:visible; pointer-events:auto}
+.yay h2{font-family:var(--display); font-weight:400; font-style:italic; font-size:clamp(40px,10vw,84px); line-height:1}
+.yay .big-name{opacity:1; transform:none; font-size:clamp(70px,19vw,170px)}
+.yay p{margin-top:8px; font-size:15px; color:#e7dcff}
+#sceneC.celebrate .cake-wrap{opacity:0; transform:scale(.9); pointer-events:none}
+.cake-wrap{display:flex; flex-direction:column; align-items:center; transition:opacity .8s, transform .8s}
+
+/* ===================== HERO (main page) ===================== */
+#hero{position:relative; min-height:100svh; overflow:hidden; display:flex; align-items:center; justify-content:center; text-align:center; padding:140px 20px 90px;
+  background:radial-gradient(70% 55% at 50% 45%, rgba(255,160,120,.28), transparent 70%), linear-gradient(180deg, var(--plum) 0%, var(--plum2) 65%, var(--plum3) 100%)}
+.float-balloons{position:absolute; inset:0; pointer-events:none; overflow:hidden}
+.fb{position:absolute; bottom:-180px; width:var(--w); animation:floatup var(--t) linear infinite; animation-delay:var(--d); opacity:.9}
+.fb svg{width:100%; height:auto; animation:bob 3s ease-in-out infinite alternate}
+@keyframes floatup{to{transform:translate(var(--dx), calc(-100vh - 260px))}}
+.hero-in{position:relative; z-index:2}
+.hero-in .eyebrow{color:var(--peach)}
+.hero-title{font-family:var(--display); font-weight:400; font-style:italic; font-size:clamp(46px,11vw,110px); line-height:1; margin-top:14px}
+.hero-in .big-name{opacity:1; transform:none; margin-top:0}
+.badges{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px}
+.badge{padding:9px 18px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); font-size:13px; letter-spacing:.06em}
+.badge b{color:var(--gold); font-weight:500}
+.hero-in .btns{margin-top:30px}
+.scroll-cue{position:absolute; bottom:22px; left:50%; transform:translateX(-50%); z-index:2; font-size:10px; letter-spacing:.32em; text-transform:uppercase; color:#cdbde8; display:flex; flex-direction:column; align-items:center; gap:6px}
+.scroll-cue svg{width:18px; height:18px; animation:bob2 1.6s ease-in-out infinite}
+@keyframes bob2{50%{transform:translateY(5px)}}
+
+/* ===================== GIFT + LETTER ===================== */
+#gift{position:relative; padding:clamp(80px,11vw,130px) 0; background:var(--cream); color:var(--ink); text-align:center; overflow:hidden}
+#gift::before{content:""; position:absolute; inset:0; background-image:radial-gradient(circle at 1px 1px, rgba(107,88,115,.18) 1.2px, transparent 0); background-size:22px 22px}
+#gift .wrap{position:relative}
+#gift .eyebrow{color:var(--rose)}
+#gift .h2 em{color:var(--rose)}
+.gift-stage{position:relative; margin:44px auto 0; width:min(640px,100%); min-height:320px; display:grid; justify-items:center; align-items:end}
+.gift-stage > *{grid-area:1/1}
+.giftbox{position:relative; width:min(220px,58vw); aspect-ratio:1/.9; cursor:pointer; transition:transform .6s var(--ease), opacity .6s}
+.giftbox:hover .lid{transform:translateY(-6px) rotate(-2deg)}
+.giftbox .base{position:absolute; left:6%; right:6%; bottom:0; height:72%; border-radius:6px; background:linear-gradient(90deg,#ff5d84,#ff7b9c 50%,#ff5d84); box-shadow:0 30px 40px -24px rgba(180,40,80,.7)}
+.giftbox .base::before{content:""; position:absolute; left:50%; top:0; bottom:0; width:16%; margin-left:-8%; background:linear-gradient(90deg,#ffd27a,#fff0b8,#f6b443)}
+.giftbox .lid{position:absolute; left:0; right:0; top:14%; height:22%; border-radius:6px; background:linear-gradient(90deg,#ff4f78,#ff7397 50%,#ff4f78); box-shadow:0 6px 10px -4px rgba(120,20,50,.5); transition:transform .5s var(--spring); z-index:2}
+.giftbox .lid::before{content:""; position:absolute; left:50%; top:0; bottom:0; width:16%; margin-left:-8%; background:linear-gradient(90deg,#ffd27a,#fff0b8,#f6b443)}
+.bow{position:absolute; left:50%; bottom:100%; width:50%; height:44%; transform:translateX(-50%)}
+.bow::before,.bow::after{content:""; position:absolute; bottom:0; width:48%; height:100%; border:7px solid #f6b443; border-radius:50% 50% 50% 50%/60% 60% 40% 40%; background:rgba(255,210,122,.25)}
+.bow::before{left:0; transform:rotate(-22deg); transform-origin:right bottom}
+.bow::after{right:0; transform:rotate(22deg); transform-origin:left bottom}
+.giftbox .shake{position:absolute; inset:0; animation:wiggle 2.4s ease-in-out infinite}
+@keyframes wiggle{0%,70%,100%{transform:rotate(0)} 75%{transform:rotate(-5deg)} 80%{transform:rotate(5deg)} 85%{transform:rotate(-4deg)} 90%{transform:rotate(3deg)}}
+.gift-hint{position:absolute; bottom:-36px; left:0; right:0; font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--ink-soft)}
+.gift-stage.open .giftbox{transform:translateY(40px) scale(.9); opacity:0; pointer-events:none}
+.gift-stage.open .lid{transform:translate(60px,-160px) rotate(40deg)}
+.letter{position:absolute; left:50%; bottom:0; width:min(620px,100%); transform:translate(-50%,40px) scale(.6); opacity:0; pointer-events:none;
+  background:var(--paper); border-radius:6px; padding:clamp(28px,6vw,52px) clamp(22px,6vw,56px) clamp(30px,5vw,46px); text-align:left;
+  background-image:radial-gradient(120% 80% at 0% 0%, rgba(255,194,168,.18), transparent 60%), radial-gradient(100% 70% at 100% 100%, rgba(183,156,255,.14), transparent 60%);
+  box-shadow:0 40px 70px -30px rgba(70,30,80,.45), 0 0 0 1px rgba(107,88,115,.08); transition:transform 1.1s var(--spring) .35s, opacity .8s .35s}
+.letter::before{content:""; position:absolute; top:-14px; left:50%; width:110px; height:28px; margin-left:-55px; background:rgba(255,194,168,.75); transform:rotate(-3deg); box-shadow:0 2px 4px rgba(0,0,0,.06)}
+.gift-stage.open .letter{position:relative; left:auto; transform:none; opacity:1; pointer-events:auto}
+.gift-stage.open .giftbox{position:absolute; bottom:0}
+.letter .to{font-family:var(--hand); font-weight:600; font-size:clamp(30px,6vw,40px); color:var(--rose)}
+.letter .msg{font-family:var(--hand); font-weight:500; font-size:clamp(21px,4.4vw,25px); line-height:34px; color:var(--ink); white-space:pre-wrap; margin-top:6px; min-height:120px}
+.letter .sign{font-family:var(--hand); font-weight:600; font-size:clamp(24px,5vw,30px); color:var(--plum3); text-align:right; margin-top:18px; opacity:0; transition:opacity 1s}
+.letter .sign.show{opacity:1}
+.letter .caret{display:inline-block; width:2px; height:22px; background:var(--rose); vertical-align:-4px; animation:blink .8s steps(1) infinite}
+
+/* ===================== REASONS ===================== */
+#reasons{position:relative; padding:clamp(80px,11vw,130px) 0; text-align:center; overflow:hidden; background:radial-gradient(60% 50% at 80% 10%, rgba(255,111,145,.22), transparent 70%), linear-gradient(180deg,var(--plum),var(--plum2))}
+#reasons .eyebrow{color:var(--peach)}
+.cards{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:44px; perspective:1200px}
+.card{position:relative; aspect-ratio:3/3.6; cursor:pointer}
+.card-in{position:absolute; inset:0; transform-style:preserve-3d; transition:transform .9s var(--spring)}
+.card.flip .card-in{transform:rotateY(180deg)}
+.face{position:absolute; inset:0; border-radius:20px; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px; text-align:center}
+.face.front{background:linear-gradient(150deg,var(--c1),var(--c2)); box-shadow:0 20px 40px -20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35)}
+.face.front b{font-family:var(--display); font-weight:600; font-size:clamp(46px,12vw,70px); line-height:1; color:#fff; text-shadow:0 3px 10px rgba(0,0,0,.18)}
+.face.front small{margin-top:8px; font-size:10.5px; letter-spacing:.28em; text-transform:uppercase; color:rgba(255,255,255,.9)}
+.face.front svg{position:absolute; top:14px; right:14px; width:20px; height:20px; color:rgba(255,255,255,.75)}
+.face.back{transform:rotateY(180deg); background:var(--paper); color:var(--ink); box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+.face.back p{font-family:var(--hand); font-weight:500; font-size:clamp(21px,4.6vw,26px); line-height:1.25}
+.face.back i{font-style:normal; font-size:26px; margin-bottom:10px}
+.face.back p.lg{font-size:clamp(18px,4vw,23px)}
+.face.back p.xl{font-size:clamp(16px,3.6vw,21px); line-height:1.18}
+.face.back:has(p.xl) i{font-size:20px; margin-bottom:6px}
+.cards-hint{margin-top:22px; font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:#cdbde8}
+
+/* ===================== PHOTOS (optional) ===================== */
+#photos{position:relative; padding:clamp(80px,11vw,130px) 0; background:var(--cream); color:var(--ink); text-align:center; overflow:hidden}
+#photos .eyebrow{color:var(--rose)}
+.polaroids{display:flex; flex-wrap:wrap; justify-content:center; gap:22px; margin-top:44px}
+.pol{width:min(230px,42vw); padding:10px 10px 0; background:#fff; box-shadow:0 18px 34px -16px rgba(60,30,70,.45); transform:rotate(var(--r)); transition:transform .4s var(--spring)}
+.pol:hover{transform:rotate(0) scale(1.05); z-index:2}
+.pol img{width:100%; aspect-ratio:1; object-fit:cover; display:block; background:#eee}
+.pol p{font-family:var(--hand); font-size:21px; padding:8px 4px 12px; color:var(--ink)}
+
+/* ===================== FINALE ===================== */
+#finale{position:relative; padding:clamp(90px,12vw,150px) 0 130px; text-align:center; overflow:hidden; background:radial-gradient(70% 60% at 50% 70%, rgba(183,156,255,.3), transparent 70%), linear-gradient(180deg,var(--plum2),var(--night))}
+.stars{position:absolute; inset:0; pointer-events:none}
+.stars i{position:absolute; width:2px; height:2px; border-radius:50%; background:#fff; animation:tw var(--t) ease-in-out infinite alternate; animation-delay:var(--d)}
+@keyframes tw{from{opacity:.15} to{opacity:1}}
+.shooting{position:absolute; top:12%; left:-10%; width:160px; height:2px; background:linear-gradient(90deg, transparent, #fff); border-radius:2px; transform:rotate(18deg); animation:shoot 7s ease-in infinite; opacity:0}
+@keyframes shoot{0%,80%{opacity:0; transform:translate(0,0) rotate(18deg)} 82%{opacity:1} 100%{opacity:0; transform:translate(120vw,38vw) rotate(18deg)}}
+.finale-in{position:relative}
+.finale-in .h2{max-width:760px; margin:14px auto 0}
+.finale-in p{max-width:520px; margin:14px auto 0; font-size:16px; line-height:1.7; color:#ddd0f5}
+.finale-in .btns{margin-top:32px}
+footer{margin-top:60px; font-family:var(--hand); font-size:24px; color:#cdbde8}
+footer b{color:var(--rose); font-weight:600}
+
+/* ===================== MUSIC BUTTON ===================== */
+#music{position:fixed; z-index:150; right:max(16px, env(safe-area-inset-right)); bottom:max(16px, env(safe-area-inset-bottom)); width:52px; height:52px; border-radius:50%;
+  display:grid; place-items:center; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); color:var(--gold); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  opacity:0; pointer-events:none; transition:opacity .5s, transform .3s var(--spring)}
+#music.show{opacity:1; pointer-events:auto}
+#music:hover{transform:scale(1.08)}
+#music .eq{display:flex; gap:3px; align-items:flex-end; height:16px}
+#music .eq i{width:3px; height:4px; border-radius:2px; background:currentColor}
+#music.on .eq i{animation:eq .9s ease-in-out infinite}
+#music.on .eq i:nth-child(2){animation-delay:.2s} #music.on .eq i:nth-child(3){animation-delay:.45s} #music.on .eq i:nth-child(4){animation-delay:.1s}
+@keyframes eq{50%{height:16px}}
+#music::after{content:""; position:absolute; width:26px; height:2px; border-radius:2px; background:currentColor; transform:rotate(-45deg); transition:opacity .3s}
+#music.on::after{opacity:0}
+
+/* ===================== RESPONSIVE ===================== */
+@media (min-width:700px){
+  .cards{grid-template-columns:repeat(3,1fr); gap:20px}
+  .card{aspect-ratio:3/3.4}
+}
+@media (min-width:1000px){
+  .decor{height:150px}
+  .decor .flag{width:32px; height:40px; margin-left:-16px}
+  .cake{width:360px}
+  .cards{max-width:860px; margin-inline:auto}
+  .typed{font-size:42px}
+}
+@media (max-height:700px){
+  .scene{padding-top:90px}
+  .typed{min-height:120px}
+  .cake{width:min(250px,64vw)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body class="locked">
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- ===================== STAGE (the surprise sequence) ===================== -->
+<div id="stage">
+  <div class="decor" id="decorStage"></div>
+
+  <!-- A: dark room -->
+  <div class="scene on" id="sceneA">
+    <div class="typed" id="typed" aria-live="polite"></div>
+    <div class="switch-wrap" id="switchWrap">
+      <button class="switch" id="switch" aria-label="Turn on the lights"><span class="slot"></span><span class="lever"></span></button>
+      <div class="switch-hint">Turn on the lights</div>
+    </div>
+  </div>
+
+  <!-- B: balloons -->
+  <div class="scene" id="sceneB">
+    <div class="balloon-rows" id="balloonRows"></div>
+    <div class="big-name" id="bName" data-k="name"></div>
+    <div class="scene-btn" id="toCake"><button class="btn">Wait, there's cake 🎂</button></div>
+  </div>
+
+  <!-- C: cake -->
+  <div class="scene" id="sceneC">
+    <div class="cake-wrap">
+      <h2 class="cake-title">Close your eyes, <em>make a wish</em>…</h2>
+      <p class="cake-sub">then blow out the candles!</p>
+      <div class="cake" id="cake">
+        <div class="candles" id="candles"></div>
+        <svg class="body" id="cakeSvg" viewBox="0 10 320 300" aria-hidden="true"></svg>
+      </div>
+      <div class="cake-actions" id="cakeActions">
+        <button class="btn" id="micBtn">🎤 Blow into the mic</button>
+        <span class="mic-level"><i id="micLevel"></i></span>
+      </div>
+      <div class="cake-note" id="cakeNote">…or just tap each flame</div>
+    </div>
+    <div class="yay" id="yay">
+      <h2>Happy Birthday</h2>
+      <div class="big-name" data-k="name"></div>
+      <p>Your wish is on its way ✨</p>
+      <div style="margin-top:26px"><button class="btn" id="toPage">Open your surprise 🎁</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MAIN PAGE ===================== -->
+<main>
+  <section id="hero" class="lit">
+    <div class="decor" id="decorHero"></div>
+    <div class="float-balloons" id="floatBalloons"></div>
+    <div class="hero-in">
+      <div class="eyebrow">Today is all about you</div>
+      <h1 class="hero-title">Happy Birthday</h1>
+      <div class="big-name" data-k="name"></div>
+      <div class="badges" id="badges"></div>
+      <div class="btns">
+        <button class="btn" data-act="party">🎉 Pop the confetti</button>
+        <button class="btn ghost" data-act="song">🎵 Play the song</button>
+      </div>
+    </div>
+    <div class="scroll-cue"><span>there's more</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7l5 5 5-5"/></svg></div>
+  </section>
+
+  <section id="gift">
+    <div class="wrap">
+      <div class="eyebrow rv">One more thing</div>
+      <h2 class="h2 rv" style="--i:1">Someone left you <em>a gift</em></h2>
+      <div class="gift-stage rv" style="--i:2" id="giftStage">
+        <div class="giftbox" id="giftbox" role="button" tabindex="0" aria-label="Open the gift">
+          <div class="shake"><div class="base"></div><div class="lid"><div class="bow"></div></div></div>
+          <div class="gift-hint">Tap to open</div>
+        </div>
+        <article class="letter" id="letter" aria-live="polite">
+          <div class="to">Dear <span data-k="name"></span>,</div>
+          <div class="msg" id="msg"></div>
+          <div class="sign" id="sign"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="reasons">
+    <div class="wrap">
+      <div class="eyebrow rv">Tap each card</div>
+      <h2 class="h2 rv" style="--i:1">Things I love <em>about you</em></h2>
+      <div class="cards" id="cards"></div>
+      <div class="cards-hint rv">tap a card to flip it</div>
+    </div>
+  </section>
+
+  <section id="photos" hidden>
+    <div class="wrap">
+      <div class="eyebrow rv">Little moments</div>
+      <h2 class="h2 rv" style="--i:1">A few of <em>my favourites</em></h2>
+      <div class="polaroids" id="polaroids"></div>
+    </div>
+  </section>
+
+  <section id="finale">
+    <div class="stars" id="stars"><span class="shooting"></span></div>
+    <div class="wrap finale-in">
+      <div class="eyebrow rv" style="color:var(--peach)">Here's to you</div>
+      <h2 class="h2 rv" style="--i:1">Another year of <em>being wonderful</em></h2>
+      <p class="rv" style="--i:2" id="finaleText"></p>
+      <div class="btns rv" style="--i:3">
+        <button class="btn" data-act="party">✨ Celebrate again</button>
+        <button class="btn ghost" data-act="replay">↺ Watch the surprise again</button>
+      </div>
+      <footer class="rv" style="--i:4">made with love by <b data-k="from"></b></footer>
+    </div>
+  </section>
+</main>
+
+<button id="music" aria-label="Mute or unmute music" title="Mute / Unmute"><span class="eq"><i></i><i></i><i></i><i></i></span></button>
+
+<script>
+(() => {
+  const C = CONFIG;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = ms => new Promise(r => setTimeout(r, reduced ? Math.min(ms, 60) : ms));
+  const COLORS = ["#ff6f91", "#ffd27a", "#b79cff", "#7fe0c7", "#8ecbff", "#ffa98a"];
+
+  /* ---------- text ---------- */
+  $$('[data-k="name"]').forEach(el => el.textContent = C.name);
+  $$('[data-k="from"]').forEach(el => el.textContent = C.from);
+  document.title = `A little surprise for ${C.name} 🎁`;
+  const badges = [];
+  if (C.age) badges.push(`Cheers to <b>${esc(C.age)}</b>!`);
+  if (C.birthday) badges.push(`🎂 <b>${esc(C.birthday)}</b>`);
+  badges.push(`Made just for <b>you</b>`);
+  $("#badges").innerHTML = badges.map(b => `<span class="badge">${b}</span>`).join("");
+  $("#finaleText").textContent = `May this year bring you calm mornings, crazy adventures and every little thing you've been wishing for. Happy Birthday, ${C.name}.`;
+  $("#sign").textContent = `— ${C.from}`;
+
+  /* ===================== AUDIO (WebAudio) ===================== */
+  let ac, master, songOn = false, songTimer, audioEl;
+  const ensureAC = () => {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination); }
+    if (ac.state === "suspended") ac.resume();
+    return ac;
+  };
+  const noise = (dur, freq, q, vol) => {
+    ensureAC();
+    const len = ac.sampleRate * dur, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    const g = ac.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(master); src.start();
+  };
+  const sfx = {
+    click: () => noise(.05, 2500, 1, .9),
+    puff: () => noise(.35, 700, .6, .7),
+    pop: () => { noise(.12, 1200, .8, 1); },
+  };
+  const NOTE = n => { const m = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 }; return 440 * Math.pow(2, ((+n.slice(-1) + 1) * 12 + m[n[0]] - 69) / 12); };
+  const SONG = [["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],
+    ["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",2],["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",3]];
+  const BASS = [["C3",3],["G2",3],["G2",3],["C3",3],["C3",3],["F2",3],["C3",1.5],["G2",1.5],["C3",3]];
+  const tone = (freq, t, dur, vol, type = "sine") => {
+    const o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq; o2.type = "sine"; o2.frequency.value = freq * 2;
+    const g2 = ac.createGain(); g2.gain.value = .18;
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + dur + .9);
+    o.start(t); o2.start(t); o.stop(t + dur + 1); o2.stop(t + dur + 1);
+  };
+  const playSong = () => {
+    ensureAC();
+    const beat = .42; let t = ac.currentTime + .15, total = 0;
+    SONG.forEach(([n, b]) => { tone(NOTE(n), t + total, b * beat, .32, "triangle"); total += b * beat; });
+    let bt = 0; BASS.forEach(([n, b]) => { tone(NOTE(n), t + bt + beat * 1, b * beat, .12, "sine"); bt += b * beat; });
+    songTimer = setTimeout(() => { if (songOn) playSong(); }, (total + 2.2) * 1000);
+  };
+  const mBtn = $("#music");
+  const startMusic = () => {
+    if (C.music) {
+      if (!audioEl) { audioEl = new Audio(C.music); audioEl.loop = true; audioEl.volume = .6; audioEl.onerror = () => { audioEl = null; C.music = ""; startMusic(); }; }
+      audioEl.play().catch(() => {});
+    } else if (!songOn) { songOn = true; playSong(); }
+    mBtn.classList.add("show", "on");
+  };
+  const stopMusic = () => {
+    if (audioEl) audioEl.pause();
+    songOn = false; clearTimeout(songTimer);
+    if (ac) { master.gain.setTargetAtTime(0, ac.currentTime, .05); setTimeout(() => master && (master.gain.value = .55), 400); }
+    mBtn.classList.remove("on");
+  };
+  mBtn.addEventListener("click", () => mBtn.classList.contains("on") ? stopMusic() : startMusic());
+
+  /* ===================== FX CANVAS: confetti + fireworks ===================== */
+  const cv = $("#fx"), ctx = cv.getContext("2d");
+  let W = 0, H = 0, parts = [], running = false;
+  const resize = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+  resize(); addEventListener("resize", resize);
+  const loop = () => {
+    ctx.clearRect(0, 0, W, H);
+    parts = parts.filter(p => p.life > 0);
+    for (const p of parts) {
+      p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy; p.life -= 1; p.rot += p.vr;
+      const a = Math.min(1, p.life / 40);
+      ctx.globalAlpha = a; ctx.fillStyle = p.c;
+      if (p.k === "c") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.rot * 2)); ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); }
+      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    if (parts.length) requestAnimationFrame(loop); else running = false;
+  };
+  const kick = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+  const confetti = (n = 160) => {
+    if (reduced) return;
+    for (let i = 0; i < n; i++) {
+      const fromLeft = i % 2 === 0;
+      parts.push({ k: "c", x: fromLeft ? -10 : W + 10, y: H * (.55 + Math.random() * .3), vx: (fromLeft ? 1 : -1) * (6 + Math.random() * 10), vy: -(9 + Math.random() * 11),
+        g: .28, drag: .985, s: 7 + Math.random() * 7, c: COLORS[i % COLORS.length], rot: Math.random() * 6, vr: (Math.random() - .5) * .3, life: 220 + Math.random() * 80 });
+    }
+    kick();
+  };
+  const firework = (x, y) => {
+    const c = COLORS[Math.floor(Math.random() * COLORS.length)], n = 60;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, sp = 2.5 + Math.random() * 3.2;
+      parts.push({ k: "f", x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .045, drag: .975, s: 1.6 + Math.random() * 1.4, c: Math.random() < .25 ? "#fff" : c, rot: 0, vr: 0, life: 70 + Math.random() * 40 });
+    }
+    kick();
+  };
+  const fireworks = (count = 8, gap = 380) => {
+    if (reduced) return;
+    for (let i = 0; i < count; i++) setTimeout(() => { firework(W * (.15 + Math.random() * .7), H * (.12 + Math.random() * .35)); sfx.pop(); }, i * gap);
+  };
+  const party = () => { confetti(); fireworks(6, 420); };
+
+  /* ===================== DECOR: fairy lights + bunting ===================== */
+  const buildDecor = el => {
+    const w = el.clientWidth || innerWidth, sag = w < 600 ? 34 : 48, y0 = 10;
+    const yAt = x => y0 + Math.sin(Math.PI * x / w) * sag;
+    let d = `M0 ${y0}`; for (let x = 0; x <= w; x += 10) d += ` L${x} ${yAt(x).toFixed(1)}`;
+    const bulbs = Math.max(10, Math.round(w / 34)), flags = Math.max(7, Math.round(w / 56));
+    let html = `<svg class="wire"><path d="${d}" fill="none" stroke="#2c2340" stroke-width="2"/><path d="${d.replace(/L(\S+) (\S+)/g, (m, a, b) => `L${a} ${(+b + 26).toFixed(1)}`)}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/></svg>`;
+    for (let i = 0; i < bulbs; i++) {
+      const x = (i + .5) * w / bulbs;
+      html += `<span class="bulb" style="left:${x}px;top:${yAt(x)}px;--c:${COLORS[i % COLORS.length]};--t:${.9 + Math.random() * 1.4}s;--d:${(i * .05).toFixed(2)}s"></span>`;
+    }
+    for (let i = 0; i < flags; i++) {
+      const x = (i + .5) * w / flags;
+      html += `<span class="flag" style="left:${x}px;top:${(yAt(x) + 26).toFixed(1)}px;--c:${COLORS[(i + 2) % COLORS.length]};--r:${(Math.random() * 6 - 3).toFixed(1)}deg;--d:${(.4 + i * .06).toFixed(2)}s"></span>`;
+    }
+    el.innerHTML = html;
+  };
+  const decorAll = () => { buildDecor($("#decorStage")); buildDecor($("#decorHero")); };
+  decorAll();
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(decorAll, 200); });
+
+  /* ===================== BALLOON SVG ===================== */
+  const balloon = (c, str = true) => `<svg viewBox="0 0 60 ${str ? 110 : 76}"><defs><radialGradient id="g${c.slice(1)}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".85"/></radialGradient></defs>
+    <path d="M30 2C14 2 3 15 3 31c0 18 15 33 27 38 12-5 27-20 27-38C57 15 46 2 30 2z" fill="url(#g${c.slice(1)})"/>
+    <path d="M26 69l4 6 4-6z" fill="${c}"/>${str ? `<path d="M30 75c-4 8 4 14 0 22s3 10 0 13" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"/>` : ""}</svg>`;
+
+  /* ===================== SCENE A: typing ===================== */
+  const typed = $("#typed");
+  const typeLines = async () => {
+    await wait(700);
+    for (const raw of C.intro) {
+      const line = raw.replace("{name}", C.name), p = document.createElement("p"); typed.appendChild(p);
+      for (let i = 0; i <= line.length; i++) { p.innerHTML = esc(line.slice(0, i)) + '<span class="caret"></span>'; await wait(42); }
+      await wait(650); p.innerHTML = esc(line);
+    }
+    $("#switchWrap").classList.add("show");
+  };
+  typeLines();
+
+  /* ===================== SCENE B: lights + balloons ===================== */
+  const stage = $("#stage");
+  const go = (from, to) => { $(from).classList.remove("on"); $(to).classList.add("on"); };
+  const buildBalloons = () => {
+    const rows = ["HAPPY", "BIRTHDAY"], bw = Math.min(64, Math.floor((Math.min(innerWidth, 900) - 50) / 8.6));
+    let k = 0;
+    $("#balloonRows").innerHTML = rows.map(r => `<div class="brow">${[...r].map(ch => {
+      const c = COLORS[k % COLORS.length], d = (k++ * .09 + Math.random() * .1).toFixed(2);
+      return `<div class="bl" style="--bw:${bw}px;--d:${d}s"><div class="bob" style="--bt:${(2 + Math.random() * 1.5).toFixed(2)}s">${balloon(c)}<span>${ch}</span></div></div>`;
+    }).join("")}</div>`).join("");
+  };
+  $("#switch").addEventListener("click", async () => {
+    const sw = $("#switch"); if (sw.classList.contains("on")) return;
+    ensureAC(); sfx.click(); sw.classList.add("on");
+    await wait(250);
+    stage.classList.add("lit");
+    await wait(900);
+    buildBalloons(); go("#sceneA", "#sceneB");
+    await wait(2600); $("#bName").classList.add("show"); confetti(90);
+    await wait(1400); $("#toCake").classList.add("show");
+  });
+
+  /* ===================== SCENE C: cake ===================== */
+  const buildCake = () => {
+    let seed = 11; const R = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const ey = (cx, rx, ry, cy, x) => cy + ry * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2));
+    // raspberry drip over the top tier
+    const drips = []; for (let x = 86; x < 236; x += 8 + R() * 9) drips.push([x, 5 + R() * 24, 3 + R() * 2.6]);
+    let drip = "M80 90";
+    for (let x = 80; x <= 240; x += 1.5) {
+      let h = 2.5;
+      for (const [cx, len, w] of drips) { const dx = Math.abs(x - cx); if (dx < w) h = Math.max(h, 2.5 + len * Math.pow(1 - (dx / w) ** 2, .35)); }
+      drip += ` L${x.toFixed(1)} ${(ey(160, 80, 12, 90, x) + h).toFixed(1)}`;
+    }
+    drip += " L240 90 A80 12 0 0 0 80 90 Z";
+    // sprinkles on top
+    const spCols = ["#ffd27a", "#7fe0c7", "#fff", "#b79cff", "#8ecbff"];
+    let spr = "";
+    for (let i = 0; i < 34; i++) {
+      const a = R() * Math.PI * 2, r = Math.sqrt(R()), x = 160 + Math.cos(a) * 66 * r, y = 90 + Math.sin(a) * 8 * r;
+      spr += `<rect x="${(x - 2.2).toFixed(1)}" y="${(y - .7).toFixed(1)}" width="4.4" height="1.4" rx=".7" fill="${spCols[i % spCols.length]}" transform="rotate(${(R() * 180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+    }
+    const rosette = (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="6.6" fill="url(#ck-cream)"/><path d="M-2.8 .6a2.8 2.8 0 1 1 3.2 2.6a4.6 4.6 0 1 1 -5 -5.6" fill="none" stroke="rgba(160,120,95,.32)" stroke-width="1"/><circle cx="-2" cy="-2.4" r="1.6" fill="#fff" opacity=".8"/></g>`;
+    const berry = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 -7C6 -7.5 9.5 -3.5 8.5 1.5C7.5 6.5 3 10.5 0 12.5C-3 10.5 -7.5 6.5 -8.5 1.5C-9.5 -3.5 -6 -7.5 0 -7Z" fill="url(#ck-berry)"/>
+      <g fill="#ffe7a3"><ellipse cx="-3" cy="-1" rx=".7" ry="1"/><ellipse cx="2.6" cy="-1.6" rx=".7" ry="1"/><ellipse cx="0" cy="3" rx=".7" ry="1"/><ellipse cx="-4" cy="4" rx=".7" ry="1"/><ellipse cx="4" cy="3.6" rx=".7" ry="1"/><ellipse cx="0" cy="8" rx=".6" ry=".9"/></g>
+      <path d="M0 -6.5L-6 -10L-2.5 -6.8L-4 -11.5L0 -7.5L4 -11.5L2.5 -6.8L6 -10Z" fill="#3f9b4c"/></g>`;
+    let frontPipe = "", basePipe = "";
+    for (let x = 46; x <= 274; x += 13) frontPipe += rosette(x, ey(160, 120, 16, 170, x) - 1, .9);
+    for (let x = 44; x <= 276; x += 12) basePipe += rosette(x, ey(160, 120, 16, 255, x) - 1, .8);
+    let topPipe = ""; for (let x = 86; x <= 234; x += 12) topPipe += rosette(x, ey(160, 80, 12, 172, x) - 1, .72);
+    $("#cakeSvg").innerHTML = `<defs>
+      <linearGradient id="ck-side1" x1="0" x2="1"><stop offset="0" stop-color="#d4587b"/><stop offset=".2" stop-color="#ff96b1"/><stop offset=".45" stop-color="#ffc6d4"/><stop offset=".72" stop-color="#ff9ab4"/><stop offset="1" stop-color="#c94d72"/></linearGradient>
+      <linearGradient id="ck-top1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9e3"/><stop offset="1" stop-color="#ffb3c6"/></linearGradient>
+      <linearGradient id="ck-side2" x1="0" x2="1"><stop offset="0" stop-color="#dccbb9"/><stop offset=".2" stop-color="#f8efe5"/><stop offset=".46" stop-color="#fffdf9"/><stop offset=".74" stop-color="#f4e8db"/><stop offset="1" stop-color="#cdb9a4"/></linearGradient>
+      <linearGradient id="ck-drip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6f9a"/><stop offset=".6" stop-color="#ec4a7b"/><stop offset="1" stop-color="#c8325f"/></linearGradient>
+      <radialGradient id="ck-cream" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffefb"/><stop offset=".7" stop-color="#f6ebdf"/><stop offset="1" stop-color="#dcc8b3"/></radialGradient>
+      <radialGradient id="ck-berry" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".6" stop-color="#e0263a"/><stop offset="1" stop-color="#a3122a"/></radialGradient>
+      <linearGradient id="ck-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9d0e6"/></linearGradient>
+      <linearGradient id="ck-stem" x1="0" x2="1"><stop offset="0" stop-color="#c9bfd8"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#b5a9c8"/></linearGradient>
+    </defs>
+    <ellipse cx="160" cy="304" rx="78" ry="6" fill="rgba(10,5,25,.35)"/>
+    <path d="M140 280L128 300H192L180 280Z" fill="url(#ck-stem)"/>
+    <ellipse cx="160" cy="300" rx="44" ry="6" fill="url(#ck-stem)"/>
+    <ellipse cx="160" cy="266" rx="152" ry="22" fill="#bfb3d1"/>
+    <ellipse cx="160" cy="262" rx="152" ry="22" fill="url(#ck-plate)"/>
+    <ellipse cx="160" cy="262" rx="140" ry="18" fill="none" stroke="rgba(150,135,180,.35)" stroke-width="1"/>
+    <ellipse cx="160" cy="259" rx="122" ry="17" fill="rgba(120,60,80,.18)"/>
+    <path d="M40 170V255A120 16 0 0 0 280 255V170Z" fill="url(#ck-side1)"/>
+    <path d="M40 222A120 16 0 0 0 280 222V230A120 16 0 0 1 40 230Z" fill="rgba(255,255,255,.55)"/>
+    <ellipse cx="160" cy="170" rx="120" ry="16" fill="url(#ck-top1)"/>
+    ${basePipe}
+    <ellipse cx="160" cy="173" rx="82" ry="12" fill="rgba(140,50,80,.22)"/>
+    <path d="M80 90V172A80 12 0 0 0 240 172V90Z" fill="url(#ck-side2)"/>
+    <path d="${drip}" fill="url(#ck-drip)"/>
+    <path d="M86 93A80 12 0 0 0 234 93" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>
+    <ellipse cx="146" cy="87" rx="40" ry="4" fill="rgba(255,255,255,.22)"/>
+    ${spr}
+    ${topPipe}
+    ${frontPipe}
+    ${berry(58, 168, -18)}${berry(70, 176, 12)}${berry(262, 168, 18)}${berry(250, 177, -10)}`;
+  };
+  buildCake();
+  const nC = Math.max(1, Math.min(7, +C.candles || 5));
+  $("#candles").innerHTML = Array.from({ length: nC }, (_, i) => `<div class="candle" style="--c:${COLORS[i % COLORS.length]}"><button class="flame" aria-label="Blow out candle ${i + 1}"><i></i></button></div>`).join("");
+  let left = nC, celebrated = false;
+  const blow = cand => {
+    if (cand.classList.contains("out")) return;
+    cand.classList.add("out"); sfx.puff();
+    for (let i = 0; i < 3; i++) { const s = document.createElement("span"); s.className = "smoke"; s.style.setProperty("--sx", `${(Math.random() - .5) * 30}px`); s.style.animationDelay = `${i * .15}s`; cand.appendChild(s); setTimeout(() => s.remove(), 2200); }
+    if (--left === 0) celebrate();
+  };
+  $$("#candles .candle").forEach(c => c.querySelector(".flame").addEventListener("click", () => blow(c)));
+  $("#toCake").addEventListener("click", () => go("#sceneB", "#sceneC"));
+
+  // microphone blow detection
+  let micStream, micRaf;
+  $("#micBtn").addEventListener("click", async () => {
+    ensureAC();
+    const note = $("#cakeNote");
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
+    } catch { note.textContent = "Mic isn't available — just tap the flames instead 🙂"; return; }
+    $("#cakeActions").classList.add("listening"); $("#micBtn").textContent = "🎤 Listening… blow!";
+    note.textContent = "Blow gently towards your phone";
+    const src = ac.createMediaStreamSource(micStream), an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    const data = new Uint8Array(an.fftSize); let strong = 0;
+    const read = () => {
+      an.getByteTimeDomainData(data);
+      let sum = 0; for (const v of data) { const x = (v - 128) / 128; sum += x * x; }
+      const rms = Math.sqrt(sum / data.length);
+      $("#micLevel").style.width = Math.min(100, rms * 400) + "%";
+      if (rms > .16) { strong++; if (strong > 6) { const lit = $$("#candles .candle:not(.out)"); if (lit.length) blow(lit[Math.floor(Math.random() * lit.length)]); strong = 2; } } else strong = Math.max(0, strong - 1);
+      if (!celebrated) micRaf = requestAnimationFrame(read);
+    };
+    read();
+  });
+  const stopMic = () => { cancelAnimationFrame(micRaf); micStream?.getTracks().forEach(t => t.stop()); micStream = null; };
+
+  async function celebrate() {
+    if (celebrated) return; celebrated = true; stopMic();
+    await wait(500);
+    $("#sceneC").classList.add("celebrate");
+    party(); startMusic();
+    await wait(700); $("#yay").classList.add("show");
+  }
+
+  /* ===================== to main page ===================== */
+  const openPage = () => {
+    stage.classList.add("done"); document.body.classList.remove("locked");
+    setTimeout(() => { if (stage.classList.contains("done")) stage.style.display = "none"; }, 1000);
+    setTimeout(() => { confetti(80); }, 500);
+  };
+  $("#toPage").addEventListener("click", openPage);
+
+  /* ===================== REPLAY ===================== */
+  const replay = () => {
+    scrollTo({ top: 0, behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
+    document.body.classList.add("locked");
+    stage.style.display = ""; stage.classList.remove("done");
+    $$("#candles .candle").forEach(c => c.classList.remove("out"));
+    left = nC; celebrated = false;
+    $("#sceneC").classList.remove("celebrate"); $("#yay").classList.remove("show");
+    $("#cakeActions").classList.remove("listening"); $("#micBtn").textContent = "🎤 Blow into the mic"; $("#cakeNote").textContent = "…or just tap each flame";
+    $$(".scene").forEach(s => s.classList.remove("on")); $("#sceneB").classList.add("on");
+    buildBalloons(); $("#bName").classList.remove("show"); $("#toCake").classList.remove("show");
+    setTimeout(() => $("#bName").classList.add("show"), 2600);
+    setTimeout(() => $("#toCake").classList.add("show"), 3800);
+  };
+
+  $$("[data-act]").forEach(b => b.addEventListener("click", () => {
+    const a = b.dataset.act;
+    if (a === "party") { ensureAC(); party(); }
+    if (a === "song") { mBtn.classList.contains("on") ? stopMusic() : startMusic(); }
+    if (a === "replay") replay();
+  }));
+
+  /* ===================== HERO floating balloons ===================== */
+  const fb = $("#floatBalloons"), nb = innerWidth < 600 ? 7 : 12;
+  for (let i = 0; i < nb; i++) {
+    const el = document.createElement("div"); el.className = "fb";
+    el.style.cssText = `left:${(i / nb) * 100 + Math.random() * 6}%;--w:${34 + Math.random() * 34}px;--t:${14 + Math.random() * 12}s;--d:${-Math.random() * 24}s;--dx:${(Math.random() - .5) * 120}px`;
+    el.innerHTML = balloon(COLORS[i % COLORS.length]); fb.appendChild(el);
+  }
+
+  /* ===================== GIFT + LETTER ===================== */
+  const gs = $("#giftStage"); let giftOpen = false;
+  const openGift = async () => {
+    if (giftOpen) return; giftOpen = true; ensureAC(); sfx.pop();
+    gs.classList.add("open"); confetti(70);
+    await wait(1300);
+    const msg = $("#msg"), text = C.letter.trim();
+    for (let i = 0; i <= text.length; i += 2) { msg.innerHTML = esc(text.slice(0, i)) + '<span class="caret"></span>'; await wait(text[i] === "\n" ? 180 : 22); }
+    msg.textContent = text; $("#sign").classList.add("show");
+  };
+  $("#giftbox").addEventListener("click", openGift);
+  $("#giftbox").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openGift(); } });
+
+  /* ===================== REASONS ===================== */
+  const grads = [["#ff6f91","#ff9a8b"],["#b79cff","#8e7bff"],["#7fe0c7","#4fc3a1"],["#ffd27a","#f6a543"],["#8ecbff","#6c9cff"],["#ffa98a","#ff6f91"]];
+  const emo = ["😄","🫶","🌈","💛","🦋","✨","🌟","🎈"];
+  $("#cards").innerHTML = C.reasons.map((r, i) => `<div class="card rv" style="--i:${i % 3}" tabindex="0" role="button" aria-label="Reason ${i + 1}">
+      <div class="card-in">
+        <div class="face front" style="--c1:${grads[i % 6][0]};--c2:${grads[i % 6][1]}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.4-9.3-8.6C1 9 3 5.5 6.5 5.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2C18 5.5 20 9 18.3 12.4 16 16.6 12 21 12 21z"/></svg><b>${String(i + 1).padStart(2, "0")}</b><small>tap me</small></div>
+        <div class="face back"><i>${emo[i % emo.length]}</i><p class="${r.length > 70 ? "xl" : r.length > 40 ? "lg" : ""}">${esc(r)}</p></div>
+      </div></div>`).join("");
+  $$(".card").forEach(c => {
+    const t = () => { c.classList.toggle("flip"); if (c.classList.contains("flip")) { ensureAC(); sfx.click(); } };
+    c.addEventListener("click", t); c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
+  });
+
+  /* ===================== PHOTOS ===================== */
+  if (C.photos?.length) {
+    $("#photos").hidden = false;
+    $("#polaroids").innerHTML = C.photos.map((p, i) => `<figure class="pol rv" style="--i:${i % 3};--r:${(i % 2 ? 1 : -1) * (2 + Math.random() * 4)}deg"><img src="${esc(p.src)}" alt="${esc(p.caption || "")}" loading="lazy"><p>${esc(p.caption || "")}</p></figure>`).join("");
+  }
+
+  /* ===================== STARS ===================== */
+  const st = $("#stars");
+  for (let i = 0; i < 70; i++) { const s = document.createElement("i"); s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;--t:${1.5 + Math.random() * 3}s;--d:${-Math.random() * 3}s`; st.appendChild(s); }
+
+  /* ===================== reveal ===================== */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
+  $$(".rv").forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
